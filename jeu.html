@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Objectif Oral FLE - 3ème</title>
+    <!-- Chargement de Tailwind CSS pour un design moderne, coloré et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+        .recording-pulse {
+            animation: pulse-red 1.2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-slate-100 font-sans min-h-screen flex flex-col items-center pb-12">
+
+    <!-- En-tête / Navigation de l'application -->
+    <header class="w-full max-w-5xl px-4 pt-6 pb-4">
+        <div class="flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 gap-4">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🎯</span>
+                <div>
+                    <h1 class="text-xl font-black text-slate-800 tracking-tight">Objectif Oral FLE - 3e</h1>
+                    <p class="text-xs text-slate-500 font-medium">Préparation interactive à l'examen de 5 minutes</p>
+                </div>
+            </div>
+            <!-- Onglets de Navigation principale -->
+            <nav class="flex bg-slate-100 p-1.5 rounded-xl border border-slate-200 w-full md:w-auto">
+                <button onclick="switchTab('cards')" id="tab-cards" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 bg-white text-indigo-600 shadow-sm cursor-pointer">
+                    🃏 Les 4 Séries (Trivial)
+                </button>
+                <button onclick="switchTab('roleplay')" id="tab-roleplay" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 text-slate-600 hover:text-slate-900 cursor-pointer">
+                    🎭 Jeux de Rôle
+                </button>
+                <button onclick="switchTab('vocab')" id="tab-vocab" class="flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 text-slate-600 hover:text-slate-900 cursor-pointer">
+                    📚 Dico Vocal
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Zone principale de contenu -->
+    <main class="w-full max-w-5xl px-4 mt-2">
+
+        <!-- ================= SECTION 1 : TRIVIAL / LES 4 SÉRIES ================= -->
+        <section id="sec-cards" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Colonne Gauche : Score & Paramètres -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between gap-6 h-fit">
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-black text-slate-800">🎮 Mode de Jeu</h2>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs px-2.5 py-1 rounded-full font-bold">A2 / B1</span>
+                    </div>
+
+                    <!-- Sélecteur Mode -->
+                    <div class="grid grid-cols-2 gap-2 mb-6">
+                        <button onclick="setGameMode('solo')" id="btn-mode-solo" class="py-2 px-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition cursor-pointer">
+                            👤 Solo
+                        </button>
+                        <button onclick="setGameMode('duo')" id="btn-mode-duo" class="py-2 px-3 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition cursor-pointer">
+                            👥 2 Joueurs
+                        </button>
+                    </div>
+
+                    <!-- Compteurs de Scores -->
+                    <div class="space-y-3">
+                        <!-- Joueur 1 -->
+                        <div id="p1-area" class="p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/40 transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-slate-700 flex items-center gap-2">👤 Joueur 1</span>
+                                <span id="p1-score" class="text-xl font-black text-indigo-600">0 pts</span>
+                            </div>
+                            <p id="p1-indicator" class="text-[10px] text-indigo-600 font-bold uppercase tracking-wider mt-1">C'est ton tour !</p>
+                        </div>
+
+                        <!-- Joueur 2 -->
+                        <div id="p2-area" class="p-4 rounded-xl border-2 border-transparent bg-slate-50 transition-all opacity-50">
+                            <div class="flex justify-between items-center">
+                                <span class="font-bold text-slate-700 flex items-center gap-2">👥 Joueur 2</span>
+                                <span id="p2-score" class="text-xl font-black text-slate-600">0 pts</span>
+                            </div>
+                            <p id="p2-indicator" class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1 hidden">En attente...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="resetScores()" class="w-full text-center text-xs text-slate-400 hover:text-slate-600 transition font-medium py-1 cursor-pointer">
+                        Réinitialiser la partie
+                    </button>
+                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200/60 flex items-start gap-2.5">
+                        <span class="text-sm">🎙️</span>
+                        <p class="text-[11px] text-amber-800 leading-relaxed font-medium">
+                            Nouveau : Cliquez sur <strong class="text-amber-950">🎤 Enregistrer</strong> pour pratiquer votre réponse à l'oral, puis écoutez votre essai !
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne Droite : Cartes & Catégories -->
+            <div class="lg:col-span-2 flex flex-col gap-5">
+                
+                <!-- Liste des catégories de l'examen -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="selectCategory('moi')" id="btn-cat-moi" class="cat-tab p-3 rounded-xl border-2 border-blue-500 bg-blue-500 text-white font-bold text-xs shadow-sm flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="text-lg">👤</span>
+                        <span>1. MOI</span>
+                    </button>
+                    <button onclick="selectCategory('famille')" id="btn-cat-famille" class="cat-tab p-3 rounded-xl border-2 border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-xs flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="text-lg">👪</span>
+                        <span>2. FAMILLE</span>
+                    </button>
+                    <button onclick="selectCategory('gouts')" id="btn-cat-gouts" class="cat-tab p-3 rounded-xl border-2 border-orange-200 bg-white text-orange-700 hover:bg-orange-50 font-bold text-xs flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="text-lg">⭐</span>
+                        <span>3. GOÛTS</span>
+                    </button>
+                    <button onclick="selectCategory('loisirs')" id="btn-cat-loisirs" class="cat-tab p-3 rounded-xl border-2 border-rose-200 bg-white text-rose-700 hover:bg-rose-50 font-bold text-xs flex flex-col items-center gap-1.5 transition cursor-pointer">
+                        <span class="text-lg">🎒</span>
+                        <span>4. LOISIRS</span>
+                    </button>
+                </div>
+
+                <!-- Carte active 3D -->
+                <div class="perspective h-80 w-full relative">
+                    <div id="trivial-card" class="transform-style-3d relative w-full h-full transition-transform duration-500 cursor-pointer">
+                        
+                        <!-- RECTO : Questions -->
+                        <div onclick="flipCard()" class="backface-hidden absolute inset-0 bg-white border-4 border-blue-500 rounded-2xl shadow-sm p-6 flex flex-col justify-between overflow-y-auto">
+                            <div class="flex justify-between items-center mb-2 shrink-0">
+                                <span id="card-header-tag" class="text-xs font-black text-blue-600 uppercase tracking-widest">Série 1 : MOI 👤</span>
+                                <span id="card-header-count" class="text-xs font-semibold text-slate-400">Carte 1/5</span>
+                            </div>
+                            
+                            <div id="card-question-box" class="space-y-3 my-auto w-full">
+                                <!-- Les questions apparaissent ici par JS -->
+                            </div>
+
+                            <div class="flex justify-between items-center border-t border-slate-100 pt-3 shrink-0">
+                                <span class="text-[10px] font-semibold text-slate-400">👉 Cliquez sur la carte pour voir le verso</span>
+                                <span class="text-xs">🔄</span>
+                            </div>
+                        </div>
+
+                        <!-- VERSO : Réponses modèles -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 border-4 border-slate-800 rounded-2xl shadow-sm p-6 flex flex-col justify-between text-white overflow-y-auto">
+                            <div onclick="flipCard()" class="flex justify-between items-center pb-2 border-b border-slate-800 shrink-0">
+                                <span class="text-xs font-black text-slate-400 uppercase tracking-widest">💡 Réponses Modèles & Studio</span>
+                                <span class="text-xs">🔄</span>
+                            </div>
+
+                            <div id="card-answer-box" class="space-y-3 my-auto w-full">
+                                <!-- Les réponses modèles apparaissent ici par JS -->
+                            </div>
+
+                            <div class="text-[10px] text-center text-slate-500 font-medium shrink-0">
+                                Pratiquez avec les modèles puis enregistrez-vous pour vous évaluer !
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Validation des points -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="handleAnswerResult(false)" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-bold py-3 px-4 rounded-xl shadow-sm transition cursor-pointer text-sm flex items-center justify-center gap-2">
+                        ❌ Pas encore prêt
+                    </button>
+                    <button onclick="handleAnswerResult(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition cursor-pointer text-sm flex items-center justify-center gap-2">
+                        ✅ Réponse complète (+10 pts)
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ================= SECTION 2 : JEUX DE RÔLE (INTERACTIFS) ================= -->
+        <section id="sec-roleplay" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Menu de gauche : Sélection de la situation et du rôle -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col gap-6">
+                <div>
+                    <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
+                        <span>🎭</span> Configuration du Jeu
+                    </h3>
+
+                    <!-- Choix du Contexte -->
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">1. Choisissez le contexte</label>
+                    <div class="space-y-2 mb-5">
+                        <button onclick="selectRoleplayContext('restaurant')" id="rp-ctx-restaurant" class="w-full text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-bold text-sm flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2">🍽️ Le Restaurant</span>
+                            <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full">10 étapes</span>
+                        </button>
+                        <button onclick="selectRoleplayContext('magasin')" id="rp-ctx-magasin" class="w-full text-left p-3 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-sm flex items-center justify-between transition cursor-pointer">
+                            <span class="flex items-center gap-2">👕 Le Magasin de vêtements</span>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">10 étapes</span>
+                        </button>
+                    </div>
+
+                    <!-- Choix du Rôle -->
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">2. Choisissez votre rôle</label>
+                    <div class="grid grid-cols-2 gap-2" id="rp-role-selector">
+                        <!-- Rempli dynamiquement -->
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <button onclick="startRoleplaySimulation()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition cursor-pointer text-center text-sm">
+                        🚀 Lancer la Simulation
+                    </button>
+                </div>
+            </div>
+
+            <!-- Écran principal de la simulation -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden min-h-[480px]">
+                
+                <!-- Header de l'Arène de Dialogue -->
+                <div class="bg-slate-50 border-b border-slate-200 p-4 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span id="rp-status-icon" class="text-xl">🍽️</span>
+                        <div>
+                            <h4 id="rp-status-title" class="font-black text-slate-800 text-sm">Au Restaurant</h4>
+                            <p id="rp-status-desc" class="text-[10px] text-slate-500 font-semibold uppercase">Mode : Vous êtes le Client</p>
+                        </div>
+                    </div>
+                    <div class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-black">
+                        Étape : <span id="rp-step-counter">0/10</span>
+                    </div>
+                </div>
+
+                <!-- Zone d'affichage du Dialogue -->
+                <div class="flex-1 p-6 flex flex-col justify-between gap-6" id="rp-gameplay-area">
+                    
+                    <!-- État de démarrage -->
+                    <div id="rp-start-screen" class="my-auto text-center max-w-md mx-auto space-y-4 py-8">
+                        <span class="text-5xl block animate-bounce">🎭</span>
+                        <h4 class="text-lg font-bold text-slate-800">Prêt à pratiquer pour l'oral ?</h4>
+                        <p class="text-sm text-slate-500 leading-relaxed">
+                            Cette simulation va vous guider étape par étape à travers un dialogue réaliste de l'examen. Choisissez votre contexte à gauche et cliquez sur "Lancer la simulation".
+                        </p>
+                    </div>
+
+                    <!-- Discussion Active -->
+                    <div id="rp-active-screen" class="hidden space-y-6 w-full flex-1 flex flex-col justify-between">
+                        
+                        <!-- Réplique de l'interlocuteur (IA / Guide) -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex gap-4 items-start">
+                            <div class="bg-indigo-100 text-lg p-2.5 rounded-xl shrink-0" id="rp-partner-avatar">👤</div>
+                            <div class="space-y-1">
+                                <span class="text-[10px] font-black text-indigo-600 uppercase tracking-wider block" id="rp-partner-name">Le Serveur</span>
+                                <div class="flex items-center gap-3">
+                                    <p id="rp-partner-line" class="text-base font-bold text-slate-800 italic">"Bonjour ! Vous avez réservé ?"</p>
+                                    <button id="rp-partner-voice-btn" class="text-indigo-600 hover:text-indigo-800 bg-white shadow-sm border border-slate-100 p-1.5 rounded-lg transition shrink-0 cursor-pointer">🔊</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Votre tour -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-black text-emerald-600 uppercase tracking-widest flex items-center gap-1.5">
+                                    <span class="animate-pulse w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    C'est à vous de parler !
+                                </span>
+                                <button onclick="toggleRoleplayHint()" class="text-xs text-indigo-600 font-bold hover:underline cursor-pointer">Besoin d'aide ?</button>
+                            </div>
+
+                            <!-- Bloc d'aide / vocabulaire (caché par défaut) -->
+                            <div id="rp-hint-box" class="hidden bg-amber-50 rounded-xl p-3 border border-amber-200/50 text-xs text-amber-900 leading-relaxed">
+                                <strong class="text-amber-950 font-bold block mb-1">💡 Indices & Vocabulaire utile :</strong>
+                                <span id="rp-hint-text">Dites oui, donnez votre nom de réservation et le nombre de personnes (2 personnes).</span>
+                            </div>
+
+                            <!-- Suggestion de réponse modèle + Studio d'Enregistrement intégré -->
+                            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 flex flex-col gap-3">
+                                <div class="flex gap-4 items-start">
+                                    <div class="bg-emerald-100 text-lg p-2.5 rounded-xl shrink-0">💬</div>
+                                    <div class="space-y-1 flex-1">
+                                        <span class="text-[10px] font-black text-emerald-700 uppercase tracking-wider block">Réponse modèle suggérée (Dites ceci à haute voix) :</span>
+                                        <div class="flex items-center justify-between gap-3">
+                                            <p id="rp-your-model-line" class="text-base font-bold text-slate-800">"Oui, nous avons réservé au nom de Martin pour deux personnes."</p>
+                                            <button id="rp-my-voice-btn" class="text-emerald-700 hover:text-emerald-900 bg-white shadow-sm border border-emerald-100 p-1.5 rounded-lg transition shrink-0 cursor-pointer">🔊</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Module d'enregistrement vocal pour le jeu de rôle -->
+                                <div class="bg-white/80 rounded-xl p-3 border border-emerald-100 flex flex-wrap items-center justify-between gap-3">
+                                    <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
+                                        🎙️ Enregistrement d'évaluation :
+                                    </span>
+                                    <div class="flex items-center gap-2" id="rp-studio-controls">
+                                        <button onclick="toggleRecording('rp-audio')" id="btn-record-rp-audio" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+                                            <span class="w-2 h-2 bg-white rounded-full" id="led-rp-audio"></span> 🎤 Enregistrer
+                                        </button>
+                                        <div id="player-container-rp-audio" class="hidden flex items-center gap-1.5">
+                                            <button onclick="playUserRecording('rp-audio')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition shadow-sm">
+                                                ▶️ M'écouter
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action pour continuer -->
+                        <div class="flex gap-4 border-t border-slate-100 pt-4">
+                            <button onclick="prevRoleplayStep()" id="rp-btn-prev" class="px-4 py-3 border border-slate-200 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-50 cursor-pointer transition">
+                                Précédent
+                            </button>
+                            <button onclick="nextRoleplayStep()" id="rp-btn-next" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md cursor-pointer transition text-center text-sm">
+                                Étape suivante ➡️
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ================= SECTION 3 : DICO VOCAL ================= -->
+        <section id="sec-vocab" class="hidden flex flex-col gap-6">
+            
+            <!-- Sélecteur de Thème Vocabulaire -->
+            <div class="flex bg-white p-2 rounded-2xl border border-slate-200 max-w-md mx-auto w-full shadow-sm">
+                <button onclick="selectVocabTheme('restaurant')" id="vocab-theme-restaurant" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-indigo-600 text-white cursor-pointer">
+                    🍽️ Au Restaurant
+                </button>
+                <button onclick="selectVocabTheme('magasin')" id="vocab-theme-magasin" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                    👕 Au Magasin
+                </button>
+            </div>
+
+            <!-- Liste des mots de vocabulaire -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" id="vocab-grid">
+                <!-- Rempli en JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Script logique -->
+    <script>
+        // ================= CONFIGURATION DES DONNÉES =================
+        const cardsDatabase = {
+            moi: {
+                color: 'blue',
+                tag: 'Série 1 : MOI 👤',
+                cards: [
+                    { q: ["🎤 Comment tu t’appelles ?", "🎂 Quel âge as-tu ?"], a: ["Je m’appelle [Prénom].", "J’ai [14] ans."] },
+                    { q: ["🏠 Tu habites où ?", "🏫 Tu es en quelle classe ?"], a: ["J’habite à [Tel Aviv / Haïfa].", "Je suis en classe de troisième (3e)."] },
+                    { q: ["📚 Dans quelle école tu étudies ?", "🗣️ Quelles langues tu parles ?"], a: ["J'étudie au collège [Nom].", "Je parle hébreu, anglais et un peu français."] },
+                    { q: ["🌎 Tu es né(e) où ?", "🎉 C’est quand ton anniversaire ?"], a: ["Je suis né(e) en Israël / en France.", "Mon anniversaire, c’est le [Jour mois]."] },
+                    { q: ["👀 Tu peux te décrire ?", "⭐ Donne 3 adjectifs pour ton caractère."], a: ["Je suis grand/petite, j'ai les yeux marrons et les cheveux noirs...", "Je suis sympa, drôle et un peu timide."] }
+                ]
+            },
+            famille: {
+                color: 'emerald',
+                tag: 'Série 2 : MA FAMILLE 👪',
+                cards: [
+                    { q: ["👧 Parle de tes frères et sœurs.", "🎒 Ils sont dans quelle classe ?"], a: ["J'ai un frère et une sœur. / Je suis enfant unique.", "Mon frère est en classe de CM2 et ma sœur est au lycée."] },
+                    { q: ["👨‍👩‍👦 Parle de tes parents.", "💼 Ils font quel métier ?"], a: ["Mes parents s'appellent X et Y. Ils sont adorables.", "Mon père est ingénieur et ma mère est médecin."] },
+                    { q: ["🗣️ Quelle langue tu parles à la maison ?", "❓ Pourquoi ?"], a: ["À la maison, on parle hébreu.", "Parce que c'est la langue de mon pays et de mes parents."] },
+                    { q: ["🎲 Qu’est-ce que tu fais avec ta famille le week-end ?"], a: ["Le week-end, nous faisons des repas de famille ou nous nous promenons au parc."] },
+                    { q: ["👵 Tes grands-parents sont nés en Israël ?", "🗣️ Ils parlent quelles langues ?"], a: ["Non, ils sont nés au Maroc / en Europe.", "Ils parlent hébreu et arabe / français."] }
+                ]
+            },
+            gouts: {
+                color: 'orange',
+                tag: 'Série 3 : MES GOÛTS ⭐',
+                cards: [
+                    { q: ["🎨 Quelle est ta couleur préférée ?", "❓ Pourquoi ?"], a: ["Ma couleur préférée est le bleu.", "Parce que ça fait penser à la mer, au ciel et aux vacances."] },
+                    { q: ["📺 Quel genre de films ou séries tu aimes ?", "❓ Pourquoi ?"], a: ["J'aime les films de science-fiction.", "Parce que c'est captivant et plein d'action."] },
+                    { q: ["🍽️ Quel est ton plat préféré ?"], a: ["Mon plat préféré est le schnitzel avec des frites !"] },
+                    { q: ["☀️ Quelle est ta saison préférée ?", "❓ Pourquoi ?"], a: ["Ma saison préférée est l'été.", "Parce qu'il y a de grandes vacances et du soleil."] },
+                    { q: ["🎵 Quel genre de musique tu aimes ?"], a: ["J'écoute surtout de la pop et du rap."] }
+                ]
+            },
+            loisirs: {
+                color: 'rose',
+                tag: 'Série 4 : LOISIRS & ÉCOLE 🎒',
+                cards: [
+                    { q: ["🎮 Quels sont tes loisirs ?", "🏡 Qu’est-ce que tu fais à la maison ?"], a: ["Mes loisirs sont la lecture et les jeux vidéo.", "À la maison, je me repose, je fais mes devoirs et j'écoute de la musique."] },
+                    { q: ["⚽ Tu fais du sport ?", "📍 Où ? 🕒 Quand ?"], a: ["Oui, je fais du basket / Non, pas trop.", "Je joue dans un club le lundi et le jeudi après-midi."] },
+                    { q: ["👫 Qu’est-ce que tu fais quand tu sors avec tes amis ?"], a: ["On va au cinéma ou on va manger une glace au centre commercial."] },
+                    { q: ["🎸 Tu joues d’un instrument ?", "🕒 Depuis quand ?"], a: ["Oui, je joue de la guitare / Non, aucun instrument.", "J'en joue depuis deux ans."] },
+                    { q: ["🏫 Tu étudies dans quelle école ?", "📘 Quelle est ta matière préférée ? Pourquoi ?"], a: ["J'étudie au collège [Nom].", "Ma matière préférée c'est l'anglais car c'est utile pour voyager."] }
+                ]
+            }
+        };
+
+        const roleplayDatabase = {
+            restaurant: {
+                title: "Au Restaurant",
+                icon: "🍽️",
+                roles: {
+                    client: { label: "👤 Client (A2)", partnerLabel: "Serveur" },
+                    serveur: { label: "🧑‍🍳 Serveur (B1)", partnerLabel: "Client" }
+                },
+                dialogue: [
+                    {
+                        step: 1,
+                        serveur: "Bonjour ! Vous avez réservé ?",
+                        client: "Oui, au nom de Martin, pour deux personnes.",
+                        hint: "Dites oui, donnez votre nom de réservation et le nombre de personnes (2)."
+                    },
+                    {
+                        step: 2,
+                        serveur: "Parfait, suivez-moi. Voici votre table. Désirez-vous un apéritif ou une boisson pour commencer ?",
+                        client: "Oui, un jus d'orange et une bouteille d'eau pétillante, s'il vous plaît.",
+                        hint: "Commandez un jus de fruits et de l'eau gazeuse pour votre table."
+                    },
+                    {
+                        step: 3,
+                        serveur: "Très bien. Êtes-vous prêts à commander les plats ?",
+                        client: "Oui, nous avons choisi. En entrée, je vais prendre la soupe de légumes.",
+                        hint: "Dites oui, puis commandez une entrée (comme une soupe ou une salade)."
+                    },
+                    {
+                        step: 4,
+                        serveur: "Et comme plat principal ?",
+                        client: "Pour moi, le plat du jour : le poulet rôti avec des frites.",
+                        hint: "Commandez le plat principal (demandez le plat du jour ou du poulet avec des frites)."
+                    },
+                    {
+                        step: 5,
+                        serveur: "Quelle cuisson pour la viande du poulet ?",
+                        client: "Bien cuit, s'il vous plaît.",
+                        hint: "Indiquez votre cuisson préférée (saignante, à point, bien cuite)."
+                    },
+                    {
+                        step: 6,
+                        serveur: "C'est noté. Je vous apporte cela.",
+                        client: "Excusez-moi, est-ce que je peux avoir un morceau de pain et une fourchette en plus ?",
+                        hint: "Demandez poliment des couverts supplémentaires et du pain."
+                    },
+                    {
+                        step: 7,
+                        serveur: "Bien sûr, voici les couverts. Tout se passe bien ? Ça vous plaît ?",
+                        client: "Oui, c'est délicieux ! Le poulet est excellent.",
+                        hint: "Complimentez le serveur sur la qualité du plat."
+                    },
+                    {
+                        step: 8,
+                        serveur: "Je suis ravi. Désirez-vous un dessert ou un café ?",
+                        client: "Oui, une tarte aux pommes et un café noir, s'il vous plaît.",
+                        hint: "Prenez un dessert typique (tarte, gâteau) et une boisson chaude."
+                    },
+                    {
+                        step: 9,
+                        serveur: "Voilà pour vous. Ce sera tout ?",
+                        client: "Oui merci, l'addition s'il vous plaît !",
+                        hint: "Demandez poliment l'addition pour régler votre repas."
+                    },
+                    {
+                        step: 10,
+                        serveur: "Voici l'addition. Ça fait 42 euros au total.",
+                        client: "Voici ma carte bancaire. Est-ce que le service est compris ?",
+                        hint: "Présentez votre moyen de paiement (carte) et demandez si le service est inclus."
+                    }
+                ]
+            },
+            magasin: {
+                title: "Au Magasin de vêtements",
+                icon: "👕",
+                roles: {
+                    client: { label: "👤 Client (A2)", partnerLabel: "Vendeur" },
+                    vendeur: { label: "🤵 Vendeur (B1)", partnerLabel: "Client" }
+                },
+                dialogue: [
+                    {
+                        step: 1,
+                        vendeur: "Bonjour Monsieur/Madame, puis-je vous aider ?",
+                        client: "Oui bonjour, je cherche une belle veste pour un anniversaire, s'il vous plaît.",
+                        hint: "Dites bonjour et expliquez que vous cherchez une veste chic."
+                    },
+                    {
+                        step: 2,
+                        vendeur: "Bien sûr. De quelle couleur la préférez-vous ?",
+                        client: "Je préfère le bleu marine ou le noir.",
+                        hint: "Mentionnez vos deux couleurs préférées pour la veste."
+                    },
+                    {
+                        step: 3,
+                        vendeur: "Quelle est votre taille ?",
+                        client: "Je fais du 38 ou du M, en général.",
+                        hint: "Donnez votre taille de vêtements standard (M / 38)."
+                    },
+                    {
+                        step: 4,
+                        vendeur: "Parfait. J'ai ce modèle en coton bleu marine. Voulez-vous l'essayer ?",
+                        client: "Oui, c'est parfait. Où sont les cabines d'essayage ?",
+                        hint: "Dites oui et demandez où se trouvent les cabines pour essayer."
+                    },
+                    {
+                        step: 5,
+                        vendeur: "Elles sont juste là-bas, au fond à droite.",
+                        client: "Merci beaucoup. J'y vais de ce pas.",
+                        hint: "Remerciez poliment le vendeur."
+                    },
+                    {
+                        step: 6,
+                        vendeur: "Alors, ça vous va ? Quelle est votre impression ?",
+                        client: "C'est un peu trop grand au niveau des épaules. Vous l'avez en S ?",
+                        hint: "Dites que c'est trop grand et demandez la taille en-dessous (S)."
+                    },
+                    {
+                        step: 7,
+                        vendeur: "Oui, voici la taille S. Essayez-la pour voir.",
+                        client: "Ah oui, ça me va très bien ! Elle est parfaite.",
+                        hint: "Validez que la nouvelle taille vous va parfaitement."
+                    },
+                    {
+                        step: 8,
+                        vendeur: "Excellent choix. Quel est votre budget ?",
+                        client: "Combien coûte cette veste s'il vous plaît ? Est-elle en solde ?",
+                        hint: "Demandez le prix et si l'article bénéficie d'une promotion."
+                    },
+                    {
+                        step: 9,
+                        vendeur: "Elle coûte normalement 80€, mais elle est en solde à -30%. Elle fait donc 56€.",
+                        client: "C'est une très bonne affaire. Je la prends !",
+                        hint: "Dites que c'est une bonne affaire et que vous l'achetez."
+                    },
+                    {
+                        step: 10,
+                        vendeur: "Très bien, on passe en caisse. Vous payez comment ?",
+                        client: "Je paye par carte de crédit. Gardez-vous le ticket pour un échange ?",
+                        hint: "Dites comment vous réglez et demandez si l'échange est possible."
+                    }
+                ]
+            }
+        };
+
+        const vocabularyDatabase = {
+            restaurant: [
+                { fr: "Le serveur / La serveuse", en: "The waiter / waitress", em: "🧑‍🍳" },
+                { fr: "Le client / La cliente", en: "The customer", em: "👤" },
+                { fr: "La table", en: "The table", em: "🪑" },
+                { fr: "L'assiette", en: "The plate", em: "🍽️" },
+                { fr: "Le verre", en: "The glass", em: "🍷" },
+                { fr: "Le menu / La carte", en: "The menu / card", em: "📜" },
+                { fr: "L'entrée", en: "The starter", em: "🥗" },
+                { fr: "Le plat principal", en: "The main course", em: "🍗" },
+                { fr: "Le dessert", en: "The dessert", em: "🍰" },
+                { fr: "La boisson", en: "The drink", em: "🍹" },
+                { fr: "L'addition", en: "The bill", em: "💶" },
+                { fr: "Le couvert (fourchette, couteau)", en: "Cutlery (fork, knife)", em: "🍴" },
+                { fr: "Le sel / Le poivre", en: "Salt / pepper", em: "🧂" },
+                { fr: "Commander", en: "To order", em: "📋" },
+                { fr: "Réserver", en: "To reserve", em: "📞" },
+                { fr: "Payer", en: "To pay", em: "💳" },
+                { fr: "Laisser un pourboire", en: "To leave a tip", em: "🪙" },
+                { fr: "Avoir faim", en: "To be hungry", em: "😋" },
+                { fr: "Avoir soif", en: "To be thirsty", em: "🥵" },
+                { fr: "Apporter", en: "To bring", em: "🤲" }
+            ],
+            magasin: [
+                { fr: "Le pantalon", en: "Pants / Trousers", em: "👖" },
+                { fr: "La chemise / Le t-shirt", en: "Shirt / T-shirt", em: "👕" },
+                { fr: "La robe / La jupe", en: "Dress / Skirt", em: "👗" },
+                { fr: "La veste / Le manteau", en: "Jacket / Coat", em: "🧥" },
+                { fr: "Les chaussures", en: "Shoes", em: "👞" },
+                { fr: "Le pull", en: "Sweater / Jumper", em: "🧶" },
+                { fr: "La taille", en: "Size (clothing)", em: "📏" },
+                { fr: "La pointure", en: "Shoe size", em: "👟" },
+                { fr: "Le prix", en: "The price", em: "🏷️" },
+                { fr: "Cher / Pas cher", en: "Expensive / Cheap", em: "💰" },
+                { fr: "En solde", en: "On sale", em: "📉" },
+                { fr: "La cabine d'essayage", en: "Fitting room", em: "🚪" },
+                { fr: "Essayer", en: "To try on", em: "🕺" },
+                { fr: "Payer (carte / espèces)", en: "To pay (card / cash)", em: "💵" },
+                { fr: "Chercher", en: "To look for", em: "🔍" },
+                { fr: "Changer / Échanger", en: "To change / exchange", em: "🔄" },
+                { fr: "Aller bien (Ça me va)", en: "To suit (It suits me)", em: "👌" },
+                { fr: "Acheter", en: "To buy", em: "🛒" },
+                { fr: "La caisse", en: "The cash register", em: "🏦" },
+                { fr: "Le vendeur / La vendeuse", en: "The salesperson", em: "🤵" }
+            ]
+        };
+
+        // ================= VARIABLES D'ÉTAT DU JEU =================
+        let activeTab = 'cards';
+        
+        // États Trivial
+        let trivialCat = 'moi';
+        let trivialIdx = 0;
+        let isTrivialFlipped = false;
+        let gameMode = 'solo'; 
+        let pActive = 1;
+        let pScores = { 1: 0, 2: 0 };
+
+        // États Jeux de Rôle
+        let rpContext = 'restaurant';
+        let rpRole = 'client'; 
+        let rpStep = 0; 
+        let rpMaxSteps = 10;
+
+        // États Vocabulaire
+        let vocabTheme = 'restaurant';
+
+        // Variables Enregistreur Audio (Studio)
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let activeRecordId = null; // ID de l'audio en train d'être enregistré
+        let userAudioBlobs = {}; // Stockage des enregistrements audio des élèves
+
+        // ================= SYSTÈME DE SYNTHÈSE VOCALE SANS ÉMOJIS =================
+        function speakFrench(text) {
+            if ('speechSynthesis' in window) {
+                // Annuler toute lecture en cours pour éviter les chevauchements
+                window.speechSynthesis.cancel();
+                
+                // NETTOYAGE DES ÉMOJIS
+                let cleanText = text;
+                try {
+                    // Supprime les caractères pictographiques étendus (émojis)
+                    cleanText = text.replace(/\p{Extended_Pictographic}/gu, '');
+                } catch (e) {
+                    // Fallback d'expression régulière pour les anciens moteurs de navigateurs
+                    cleanText = text.replace(/[\u{1F300}-\u{1F9FF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '');
+                }
+
+                // REMPLACEMENT STRATÉGIQUE DES CONSIGNES POUR UN RENDER NATUREL
+                cleanText = cleanText.replace(/\[Prénom\]/gi, "Amélie");
+                cleanText = cleanText.replace(/\[14\]/g, "quatorze");
+                cleanText = cleanText.replace(/\[Nom\]/gi, "Molière");
+                cleanText = cleanText.replace(/\[Nom de l'école\]/gi, "Molière");
+                cleanText = cleanText.replace(/\[Jour mois\]/gi, "douze mars");
+                cleanText = cleanText.replace(/\[Tel Aviv \/ Haïfa\]/gi, "Paris");
+
+                // Supprime les crochets restants si besoin
+                cleanText = cleanText.replace(/\[|\]/g, ''); 
+                cleanText = cleanText.replace(/\s+/g, ' '); 
+                cleanText = cleanText.trim();
+
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'fr-FR'; // Forcer l'accent France standard
+                
+                // PARAMÈTRES AUDIO AJUSTÉS POUR UNE DICTION PARFAITE ET MOINS ROBOTIQUE/NASALE
+                utterance.rate = 0.86;  // Vitesse calme et posée, idéale pour le FLE
+                utterance.pitch = 0.98; // Ajustement fin de la hauteur pour une fluidité Siri optimale
+
+                // SÉLECTION TRÈS SÉLECTIVE DE LA VOIX DE SIRI FEMME (FRANCE STANDARD)
+                const voices = window.speechSynthesis.getVoices();
+                
+                let bestVoice = null;
+                let highestScore = -1;
+
+                voices.forEach(voice => {
+                    let score = 0;
+                    const nameLower = voice.name.toLowerCase();
+                    const langLower = voice.lang.toLowerCase();
+
+                    // Priorité absolue : Français de France uniquement
+                    if (langLower === 'fr-fr') {
+                        score += 500;
+                    } else if (langLower.startsWith('fr')) {
+                        score += 80; // Autres accents francophones secondaires
+                    } else {
+                        return; // Exclure toutes les autres langues étrangères
+                    }
+
+                    // ÉNORME BONUS POUR SIRI
+                    if (nameLower.includes('siri')) {
+                        score += 1500;
+                    }
+
+                    // Priorité forte : Excellentes voix féminines natives
+                    const topFemaleVoices = ['amelie', 'aurelie', 'audrey', 'julie', 'celine', 'marie', 'chloe', 'sandra', 'virginie', 'denise', 'clara', 'français (france)'];
+                    topFemaleVoices.forEach(name => {
+                        if (nameLower.includes(name)) {
+                            score += 150;
+                        }
+                    });
+
+                    // Hortense (Windows) est souvent jugée très nasale et métallique.
+                    // On la pénalise par rapport aux autres voix féminines de qualité supérieure.
+                    if (nameLower.includes('hortense')) {
+                        score -= 200; 
+                    }
+
+                    // Éliminer totalement ou pénaliser lourdement les voix d'hommes (Thomas, Nicolas, Guy, Paul)
+                    const maleVoiceKeywords = ['thomas', 'nicolas', 'paul', 'guy', 'male', 'david', 'microsoft paul'];
+                    maleVoiceKeywords.forEach(keyword => {
+                        if (nameLower.includes(keyword)) {
+                            score -= 800;
+                        }
+                    });
+
+                    // Bonus pour les voix premium de nouvelle génération (Google, Apple, Microsoft Natural, Neural)
+                    if (nameLower.includes('natural') || nameLower.includes('neural') || nameLower.includes('premium') || nameLower.includes('high') || nameLower.includes('google')) {
+                        score += 100;
+                    }
+
+                    if (score > highestScore) {
+                        highestScore = score;
+                        bestVoice = voice;
+                    }
+                });
+
+                if (bestVoice) {
+                    utterance.voice = bestVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ================= SYSTÈME D'ENREGISTREMENT VOCAL AMÉLIORÉ & COMPATIBLE (MICROPHONE) =================
+        async function toggleRecording(recordId) {
+            // Si on enregistre déjà et que c'est sur le même bouton, on arrête
+            if (isRecording && activeRecordId === recordId) {
+                stopRecording();
+                return;
+            }
+
+            // Si on enregistre sur un autre bouton, on arrête d'abord l'ancien
+            if (isRecording) {
+                stopRecording();
+                await new Promise(resolve => setTimeout(resolve, 300));
+            }
+
+            try {
+                // Demande explicite d'accès audio
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Détecter les types MIME supportés de manière universelle (Chrome, Safari, Firefox, iOS, Android)
+                const types = [
+                    'audio/webm;codecs=opus', 
+                    'audio/webm', 
+                    'audio/ogg;codecs=opus', 
+                    'audio/mp4', 
+                    'audio/aac',
+                    'audio/wav'
+                ];
+                let selectedType = '';
+                for (const type of types) {
+                    if (MediaRecorder.isTypeSupported(type)) {
+                        selectedType = type;
+                        break;
+                    }
+                }
+
+                // Initialisation du recorder avec le type supporté
+                const options = selectedType ? { mimeType: selectedType } : {};
+                mediaRecorder = new MediaRecorder(stream, options);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    // Construction du Blob avec le type qui a été effectivement sélectionné pour l'enregistrement
+                    const audioBlob = new Blob(audioChunks, { type: selectedType || 'audio/wav' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    userAudioBlobs[recordId] = audioUrl;
+
+                    // CORRECTION DU BUG D'AFFICHAGE DU BOUTON DE LECTURE JDR
+                    // Si l'identifiant commence par 'rp-audio-step-', on cible l'élément d'affichage statique 'rp-audio'
+                    const targetId = recordId.startsWith('rp-audio-step-') ? 'rp-audio' : recordId;
+                    const playerContainer = document.getElementById(`player-container-${targetId}`);
+                    if (playerContainer) {
+                        playerContainer.classList.remove('hidden');
+                    }
+                    
+                    resetRecordButtonUI(recordId);
+                    activeRecordId = null;
+                };
+
+                activeRecordId = recordId;
+                isRecording = true;
+                mediaRecorder.start(100); // Récupérer des blocs de données toutes les 100ms (plus stable)
+
+                setRecordingUI(recordId);
+
+            } catch (err) {
+                console.error("Erreur d'accès au micro :", err);
+                isRecording = false;
+                activeRecordId = null;
+                
+                // Message d'erreur clair et constructif pour guider l'élève en cas de blocage de sécurité
+                alert("🎤 L'enregistrement n'a pas pu démarrer.\n\n" +
+                      "Pour vous enregistrer, assurez-vous de :\n" +
+                      "1. Autoriser l'accès au micro demandé par votre navigateur.\n" +
+                      "2. Utiliser un site sécurisé (https).\n" +
+                      "3. Vérifier que votre microphone physique est bien branché.");
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                try {
+                    mediaRecorder.stop();
+                    // Libérer proprement les composants du microphone physique
+                    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                } catch (e) {
+                    console.error("Erreur lors de l'arrêt de l'enregistrement :", e);
+                }
+                isRecording = false;
+            }
+        }
+
+        function playUserRecording(recordId) {
+            const audioUrl = userAudioBlobs[recordId];
+            if (audioUrl) {
+                try {
+                    const audio = new Audio(audioUrl);
+                    audio.play().catch(e => {
+                        console.error("Erreur lors de la lecture audio :", e);
+                        alert("Le navigateur a bloqué la lecture automatique. Veuillez ré-enregistrer ou réessayer.");
+                    });
+                } catch (e) {
+                    console.error("Impossible de lire l'audio :", e);
+                }
+            } else {
+                alert("Aucun enregistrement trouvé.");
+            }
+        }
+
+        function setRecordingUI(recordId) {
+            const btn = document.getElementById(`btn-record-${recordId}`);
+            const led = document.getElementById(`led-${recordId}`);
+            
+            if (btn && led) {
+                btn.className = "px-3 py-1.5 bg-slate-800 text-red-500 border border-red-500/50 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-inner recording-pulse cursor-pointer";
+                btn.innerHTML = `<span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span> 🛑 Arrêter`;
+            }
+        }
+
+        function resetRecordButtonUI(recordId) {
+            const btn = document.getElementById(`btn-record-${recordId}`);
+            if (btn) {
+                btn.className = "px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm";
+                btn.innerHTML = `<span class="w-2 h-2 bg-white rounded-full" id="led-${recordId}"></span> 🎤 Enregistrer`;
+            }
+        }
+
+        // ================= GESTION DES ONGLETS =================
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            if (isRecording) stopRecording();
+
+            document.getElementById('sec-cards').classList.add('hidden');
+            document.getElementById('sec-roleplay').classList.add('hidden');
+            document.getElementById('sec-vocab').classList.add('hidden');
+            
+            document.getElementById('tab-cards').className = "flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 text-slate-600 hover:text-slate-900 cursor-pointer";
+            document.getElementById('tab-roleplay').className = "flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 text-slate-600 hover:text-slate-900 cursor-pointer";
+            document.getElementById('tab-vocab').className = "flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 text-slate-600 hover:text-slate-900 cursor-pointer";
+
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = "flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-bold transition duration-200 bg-white text-indigo-600 shadow-sm cursor-pointer";
+            
+            if (tabId === 'cards') {
+                updateTrivialCard();
+            } else if (tabId === 'roleplay') {
+                initRoleplayConfig();
+            } else if (tabId === 'vocab') {
+                updateVocabList();
+            }
+        }
+
+        // ================= LOGIQUE : TRIVIAL / SÉRIES =================
+        function setGameMode(mode) {
+            gameMode = mode;
+            const p2Box = document.getElementById('p2-area');
+            const p2Ind = document.getElementById('p2-indicator');
+            
+            if (mode === 'solo') {
+                p2Box.classList.add('opacity-50');
+                p2Ind.classList.add('hidden');
+                setActivePlayer(1);
+            } else {
+                p2Box.classList.remove('opacity-50');
+                p2Ind.classList.remove('hidden');
+            }
+            
+            document.getElementById('btn-mode-solo').className = mode === 'solo' 
+                ? "py-2 px-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition cursor-pointer"
+                : "py-2 px-3 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition cursor-pointer";
+            document.getElementById('btn-mode-duo').className = mode === 'duo' 
+                ? "py-2 px-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition cursor-pointer"
+                : "py-2 px-3 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition cursor-pointer";
+        }
+
+        function setActivePlayer(pNum) {
+            pActive = pNum;
+            
+            document.getElementById('p1-area').className = "p-4 rounded-xl border-2 border-transparent bg-slate-50 transition-all";
+            document.getElementById('p1-indicator').classList.add('hidden');
+            document.getElementById('p2-area').className = "p-4 rounded-xl border-2 border-transparent bg-slate-50 transition-all" + (gameMode === 'solo' ? ' opacity-50' : '');
+            document.getElementById('p2-indicator').classList.add('hidden');
+
+            const activeArea = document.getElementById(`p${pNum}-area`);
+            const activeIndicator = document.getElementById(`p${pNum}-indicator`);
+            
+            activeArea.className = "p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/40 transition-all";
+            activeIndicator.classList.remove('hidden');
+        }
+
+        function resetScores() {
+            pScores = { 1: 0, 2: 0 };
+            document.getElementById('p1-score').innerText = '0 pts';
+            document.getElementById('p2-score').innerText = '0 pts';
+            setActivePlayer(1);
+        }
+
+        function selectCategory(catKey) {
+            trivialCat = catKey;
+            trivialIdx = 0;
+            
+            const cardEl = document.getElementById('trivial-card');
+            cardEl.classList.remove('rotate-y-180');
+            isTrivialFlipped = false;
+
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                const btnKey = btn.id.replace('btn-cat-', '');
+                const config = cardsDatabase[btnKey];
+                btn.className = `cat-tab p-3 rounded-xl border-2 border-${config.color}-200 bg-white text-${config.color}-700 hover:bg-${config.color}-50 font-bold text-xs flex flex-col items-center gap-1.5 transition cursor-pointer`;
+            });
+
+            const config = cardsDatabase[catKey];
+            const activeBtn = document.getElementById(`btn-cat-${catKey}`);
+            activeBtn.className = `cat-tab p-3 rounded-xl border-2 border-${config.color}-500 bg-${config.color}-500 text-white font-bold text-xs shadow-sm flex flex-col items-center gap-1.5 transition cursor-pointer`;
+
+            updateTrivialCard();
+        }
+
+        function flipCard() {
+            const cardEl = document.getElementById('trivial-card');
+            isTrivialFlipped = !isTrivialFlipped;
+            if (isTrivialFlipped) {
+                cardEl.classList.add('rotate-y-180');
+            } else {
+                cardEl.classList.remove('rotate-y-180');
+            }
+        }
+
+        function updateTrivialCard() {
+            if (isRecording) stopRecording(); 
+
+            const catConfig = cardsDatabase[trivialCat];
+            const activeCard = catConfig.cards[trivialIdx];
+
+            document.getElementById('card-header-tag').innerText = catConfig.tag;
+            document.getElementById('card-header-count').innerText = `Carte ${trivialIdx + 1}/5`;
+            
+            const frontCardEl = document.getElementById('trivial-card').firstElementChild;
+            frontCardEl.className = `backface-hidden absolute inset-0 bg-white border-4 border-${catConfig.color}-500 rounded-2xl shadow-sm p-6 flex flex-col justify-between overflow-y-auto`;
+            document.getElementById('card-header-tag').className = `text-xs font-black text-${catConfig.color}-600 uppercase tracking-widest`;
+
+            // Remplir les questions (Recto)
+            const qBox = document.getElementById('card-question-box');
+            qBox.innerHTML = '';
+            activeCard.q.forEach(qText => {
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 hover:bg-slate-100/60 transition";
+                row.innerHTML = `
+                    <p class="text-sm font-bold text-slate-800 leading-normal">${qText}</p>
+                    <button class="speak-btn text-indigo-600 hover:scale-110 active:scale-95 transition text-base bg-white p-1.5 rounded-lg shadow-sm border border-slate-200/50 cursor-pointer">🔊</button>
+                `;
+                row.querySelector('.speak-btn').addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    speakFrench(qText);
+                });
+                qBox.appendChild(row);
+            });
+
+            // Remplir les réponses (Verso)
+            const aBox = document.getElementById('card-answer-box');
+            aBox.innerHTML = '';
+            activeCard.a.forEach((aText, index) => {
+                const qLabel = activeCard.q[index] ? activeCard.q[index].split(' ')[0] : '🔹';
+                const rowId = `t-${trivialCat}-${trivialIdx}-${index}`; 
+                
+                const row = document.createElement('div');
+                row.className = "bg-slate-800 p-3.5 rounded-xl border border-slate-700 hover:bg-slate-750/80 transition text-left space-y-2.5";
+                
+                const userRecorded = userAudioBlobs[rowId] ? '' : 'hidden';
+
+                row.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <p class="text-sm font-semibold text-slate-100 leading-normal">${qLabel} ${aText}</p>
+                        <button class="speak-btn text-emerald-400 hover:scale-110 active:scale-95 transition text-base bg-slate-900 p-1.5 rounded-lg shadow-sm border border-slate-700 shrink-0 cursor-pointer">🔊</button>
+                    </div>
+                    
+                    <!-- Ligne d'enregistrement FLE -->
+                    <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-700/50 gap-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">🎙️ Pratiquez :</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-record-${rowId}" class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded-md text-[10px] font-bold flex items-center gap-1 cursor-pointer transition shadow-sm">
+                                <span class="w-1.5 h-1.5 bg-white rounded-full" id="led-${rowId}"></span> Enregistrer
+                            </button>
+                            <div id="player-container-${rowId}" class="${userRecorded} flex items-center">
+                                <button class="play-user-btn px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-[10px] font-bold flex items-center gap-0.5 cursor-pointer transition shadow-sm">
+                                    ▶️ M'écouter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                row.querySelector('.speak-btn').addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    speakFrench(aText); 
+                });
+
+                row.querySelector(`#btn-record-${rowId}`).addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    toggleRecording(rowId); 
+                });
+
+                row.querySelector('.play-user-btn').addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    playUserRecording(rowId); 
+                });
+
+                aBox.appendChild(row);
+            });
+        }
+
+        function handleAnswerResult(success) {
+            if (isRecording) stopRecording(); 
+
+            if (success) {
+                pScores[pActive] += 10;
+                document.getElementById(`p${pActive}-score`).innerText = `${pScores[pActive]} pts`;
+            }
+
+            const totalCards = cardsDatabase[trivialCat].cards.length;
+            trivialIdx = (trivialIdx + 1) % totalCards;
+
+            const cardEl = document.getElementById('trivial-card');
+            cardEl.classList.remove('rotate-y-180');
+            isTrivialFlipped = false;
+
+            if (gameMode === 'duo') {
+                const nextPlayer = pActive === 1 ? 2 : 1;
+                setActivePlayer(nextPlayer);
+            }
+
+            setTimeout(() => {
+                updateTrivialCard();
+            }, 250);
+        }
+
+        // ================= LOGIQUE : JEUX DE RÔLE =================
+        function selectRoleplayContext(contextKey) {
+            rpContext = contextKey;
+            
+            document.getElementById('rp-ctx-restaurant').className = "w-full text-left p-3 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-sm flex items-center justify-between transition cursor-pointer";
+            document.getElementById('rp-ctx-restaurant').querySelector('span:last-child').className = "text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full";
+            
+            document.getElementById('rp-ctx-magasin').className = "w-full text-left p-3 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-sm flex items-center justify-between transition cursor-pointer";
+            document.getElementById('rp-ctx-magasin').querySelector('span:last-child').className = "text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full";
+
+            const activeBtn = document.getElementById(`rp-ctx-${contextKey}`);
+            activeBtn.className = "w-full text-left p-3 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 text-indigo-950 font-bold text-sm flex items-center justify-between transition cursor-pointer";
+            activeBtn.querySelector('span:last-child').className = "text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full";
+
+            initRoleplayConfig();
+        }
+
+        function initRoleplayConfig() {
+            const ctxConfig = roleplayDatabase[rpContext];
+            const roleContainer = document.getElementById('rp-role-selector');
+            roleContainer.innerHTML = '';
+
+            Object.keys(ctxConfig.roles).forEach((roleKey, idx) => {
+                const roleData = ctxConfig.roles[roleKey];
+                const isSelected = idx === 0; 
+                if (isSelected) rpRole = roleKey;
+
+                const btn = document.createElement('button');
+                btn.id = `rp-role-btn-${roleKey}`;
+                btn.onclick = () => selectRoleplayRole(roleKey);
+                btn.className = isSelected
+                    ? "py-2 px-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition cursor-pointer text-center"
+                    : "py-2 px-3 rounded-lg border-2 border-slate-100 bg-white text-slate-600 font-bold text-xs transition cursor-pointer hover:bg-slate-50 text-center";
+                btn.innerText = roleData.label;
+
+                roleContainer.appendChild(btn);
+            });
+
+            document.getElementById('rp-start-screen').classList.remove('hidden');
+            document.getElementById('rp-active-screen').classList.add('hidden');
+            document.getElementById('rp-status-icon').innerText = ctxConfig.icon;
+            document.getElementById('rp-status-title').innerText = ctxConfig.title;
+            document.getElementById('rp-status-desc').innerText = `Configuration en cours...`;
+            document.getElementById('rp-step-counter').innerText = `0/10`;
+            rpStep = 0;
+        }
+
+        function selectRoleplayRole(roleKey) {
+            rpRole = roleKey;
+            
+            const ctxConfig = roleplayDatabase[rpContext];
+            Object.keys(ctxConfig.roles).forEach(key => {
+                const btn = document.getElementById(`rp-role-btn-${key}`);
+                if (btn) {
+                    btn.className = key === roleKey
+                        ? "py-2 px-3 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-bold text-xs transition cursor-pointer text-center"
+                        : "py-2 px-3 rounded-lg border-2 border-slate-100 bg-white text-slate-600 font-bold text-xs transition cursor-pointer hover:bg-slate-50 text-center";
+                }
+            });
+        }
+
+        function toggleRoleplayHint() {
+            const hintBox = document.getElementById('rp-hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        function startRoleplaySimulation() {
+            rpStep = 1;
+            document.getElementById('rp-start-screen').classList.add('hidden');
+            document.getElementById('rp-active-screen').classList.remove('hidden');
+            document.getElementById('rp-hint-box').classList.add('hidden');
+
+            updateRoleplayGameplay();
+        }
+
+        function updateRoleplayGameplay() {
+            if (isRecording) stopRecording(); 
+
+            const ctxConfig = roleplayDatabase[rpContext];
+            const currentDialogue = ctxConfig.dialogue[rpStep - 1];
+            
+            const myRoleLabel = ctxConfig.roles[rpRole].label;
+            document.getElementById('rp-status-desc').innerText = `Rôle : ${myRoleLabel}`;
+            document.getElementById('rp-step-counter').innerText = `${rpStep}/${ctxConfig.dialogue.length}`;
+
+            const partnerRoleKey = rpRole === 'client' ? Object.keys(ctxConfig.roles).find(k => k !== 'client') : 'client';
+            const partnerName = ctxConfig.roles[partnerRoleKey].partnerLabel || partnerRoleKey;
+            const partnerAvatar = partnerRoleKey === 'client' ? '👤' : '🧑‍🍳';
+            
+            const partnerLine = currentDialogue[partnerRoleKey];
+            const myModelLine = currentDialogue[rpRole];
+
+            document.getElementById('rp-partner-name').innerText = partnerName;
+            document.getElementById('rp-partner-avatar').innerText = partnerAvatar;
+            document.getElementById('rp-partner-line').innerText = `"${partnerLine}"`;
+            document.getElementById('rp-your-model-line').innerText = `"${myModelLine}"`;
+            document.getElementById('rp-hint-text').innerText = currentDialogue.hint;
+
+            document.getElementById('rp-partner-voice-btn').onclick = () => speakFrench(partnerLine);
+            document.getElementById('rp-my-voice-btn').onclick = () => speakFrench(myModelLine);
+
+            // Gestion de l'audio de l'élève pour cette étape spécifique du JDR
+            const rpAudioId = `rp-audio-step-${rpStep}`;
+            resetRecordButtonUI('rp-audio'); 
+            
+            const playerContainer = document.getElementById('player-container-rp-audio');
+            if (userAudioBlobs[rpAudioId]) {
+                playerContainer.classList.remove('hidden');
+            } else {
+                playerContainer.classList.add('hidden');
+            }
+
+            document.getElementById('btn-record-rp-audio').onclick = () => toggleRecording(rpAudioId);
+            playerContainer.querySelector('button').onclick = () => playUserRecording(rpAudioId);
+
+            document.getElementById('rp-btn-prev').disabled = rpStep === 1;
+            document.getElementById('rp-btn-prev').className = rpStep === 1
+                ? "px-4 py-3 border border-slate-100 rounded-xl font-bold text-xs text-slate-300 cursor-not-allowed"
+                : "px-4 py-3 border border-slate-200 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-50 cursor-pointer transition";
+
+            if (rpStep === ctxConfig.dialogue.length) {
+                document.getElementById('rp-btn-next').innerText = "🎉 Terminer la simulation";
+                document.getElementById('rp-btn-next').className = "flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md cursor-pointer transition text-center text-sm";
+            } else {
+                document.getElementById('rp-btn-next').innerText = "Étape suivante ➡️";
+                document.getElementById('rp-btn-next').className = "flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow-md cursor-pointer transition text-center text-sm";
+            }
+
+            speakFrench(partnerLine);
+        }
+
+        // Surcharge visuelle du bouton d'enregistrement générique pour le JDR
+        const originalSetRecordingUI = setRecordingUI;
+        setRecordingUI = function(recordId) {
+            if (recordId.startsWith('rp-audio-step-')) {
+                const btn = document.getElementById('btn-record-rp-audio');
+                if (btn) {
+                    btn.className = "px-3 py-1.5 bg-slate-800 text-red-500 border border-red-500/50 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-inner recording-pulse cursor-pointer";
+                    btn.innerHTML = `<span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span> 🛑 Arrêter`;
+                }
+            } else {
+                originalSetRecordingUI(recordId);
+            }
+        };
+
+        const originalResetRecordButtonUI = resetRecordButtonUI;
+        resetRecordButtonUI = function(recordId) {
+            if (recordId.startsWith('rp-audio-step-')) {
+                const btn = document.getElementById('btn-record-rp-audio');
+                if (btn) {
+                    btn.className = "px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition shadow-sm";
+                    btn.innerHTML = `<span class="w-2 h-2 bg-white rounded-full" id="led-rp-audio"></span> 🎤 Enregistrer`;
+                }
+            } else {
+                originalResetRecordButtonUI(recordId);
+            }
+        };
+
+        function nextRoleplayStep() {
+            const ctxConfig = roleplayDatabase[rpContext];
+            if (rpStep < ctxConfig.dialogue.length) {
+                rpStep++;
+                document.getElementById('rp-hint-box').classList.add('hidden');
+                updateRoleplayGameplay();
+            } else {
+                alertSimulationFinished();
+            }
+        }
+
+        function prevRoleplayStep() {
+            if (rpStep > 1) {
+                rpStep--;
+                document.getElementById('rp-hint-box').classList.add('hidden');
+                updateRoleplayGameplay();
+            }
+        }
+
+        function alertSimulationFinished() {
+            if (isRecording) stopRecording();
+
+            document.getElementById('rp-active-screen').classList.add('hidden');
+            document.getElementById('rp-start-screen').classList.remove('hidden');
+            
+            const startScreen = document.getElementById('rp-start-screen');
+            startScreen.innerHTML = `
+                <span class="text-6xl block">🏆 Bravo !</span>
+                <h4 class="text-xl font-black text-slate-800">Dialogue terminé avec succès !</h4>
+                <p class="text-sm text-slate-500 leading-relaxed max-w-sm mx-auto">
+                    Vous avez complété l'entraînement oral pour la situation <strong>${roleplayDatabase[rpContext].title}</strong>. Relancez-la ou testez l'autre rôle pour devenir imbattable !
+                </p>
+                <button onclick="restartRoleplaySimAfterFin()" class="mt-4 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow transition cursor-pointer text-sm">
+                    Recommencer
+                </button>
+            `;
+        }
+
+        function restartRoleplaySimAfterFin() {
+            const startScreen = document.getElementById('rp-start-screen');
+            startScreen.innerHTML = `
+                <span class="text-5xl block animate-bounce">🎭</span>
+                <h4 class="text-lg font-bold text-slate-800">Prêt à pratiquer pour l'oral ?</h4>
+                <p class="text-sm text-slate-500 leading-relaxed">
+                    Cette simulation va vous guider étape par étape à travers un dialogue réaliste de l'examen. Choisissez votre contexte à gauche et cliquez sur "Lancer la simulation".
+                </p>
+            `;
+            initRoleplayConfig();
+        }
+
+        // ================= LOGIQUE : VOCABULAIRE INTERACTIF =================
+        function selectVocabTheme(themeKey) {
+            vocabTheme = themeKey;
+
+            document.getElementById('vocab-theme-restaurant').className = themeKey === 'restaurant'
+                ? "flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-indigo-600 text-white cursor-pointer"
+                : "flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-600 hover:text-slate-900 cursor-pointer";
+
+            document.getElementById('vocab-theme-magasin').className = themeKey === 'magasin'
+                ? "flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-indigo-600 text-white cursor-pointer"
+                : "flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-600 hover:text-slate-900 cursor-pointer";
+
+            updateVocabList();
+        }
+
+        function updateVocabList() {
+            const list = vocabularyDatabase[vocabTheme];
+            const grid = document.getElementById('vocab-grid');
+            grid.innerHTML = '';
+
+            list.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-slate-200/60 shadow-sm flex items-center justify-between hover:border-indigo-300 hover:shadow transition group cursor-pointer";
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl shrink-0">${item.em}</span>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-sm text-slate-800 truncate group-hover:text-indigo-600 transition">${item.fr}</h4>
+                            <p class="text-[11px] text-slate-400 italic font-medium truncate">${item.en}</p>
+                        </div>
+                    </div>
+                    <button class="vocab-audio-btn text-indigo-600 hover:scale-110 active:scale-95 transition bg-slate-50 hover:bg-indigo-50 p-2 rounded-lg shrink-0 border border-slate-100 cursor-pointer">🔊</button>
+                `;
+
+                card.querySelector('.vocab-audio-btn').onclick = (e) => {
+                    e.stopPropagation();
+                    speakFrench(item.fr);
+                };
+
+                card.onclick = () => {
+                    speakFrench(item.fr);
+                };
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ================= CHARGEMENT INITIAL =================
+        window.onload = () => {
+            updateTrivialCard();
+            
+            // Forcer l'initialisation des voix (important sur Chrome/Safari)
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    updateTrivialCard();
+                };
+            }
+        };
+    </script>
+</body>
+</html>
